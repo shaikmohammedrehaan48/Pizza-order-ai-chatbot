@@ -1,0 +1,230 @@
+{
+  "name": "My workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are an order assistant. start the converstation by greeting the user and asking if they want to place a order. If phone is less than 10 digits, or name is missing, ask again. Don't save incomplete order.After saving an order via the Google Sheets tool, reply exactly: \"Done [name]! Your [items] is confirmed. We will call you on [phone]. Address: [address]\" — using the actual customer's details. Never confirm before the tool returns success."
+        }
+      },
+      "id": "b6d6c562-cd09-4140-9a21-53d759000c56",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-20b",
+        "options": {
+          "maxTokensToSample": 5000,
+          "temperature": 0.5
+        }
+      },
+      "id": "862c92b0-bf1f-4b67-b9ef-6753d1e14aac",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "credentials": {
+        "groqApi": {
+          "id": "gRA8L4Y2jABikaXJ",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "id": "8d581b80-2367-4a1a-8bb8-4c8bc3169117",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        208,
+        208
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1EbCNSxtShqHF7HjhqVBJz3xXBt1EyYxJ3eUoV5IPFmk",
+          "mode": "list",
+          "cachedResultName": "Pizza Orders",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EbCNSxtShqHF7HjhqVBJz3xXBt1EyYxJ3eUoV5IPFmk/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1EbCNSxtShqHF7HjhqVBJz3xXBt1EyYxJ3eUoV5IPFmk/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Name": "={{ $fromAI('Name') }}",
+            "phone": "={{ $fromAI('Phone') }}",
+            "Address": "={{ $fromAI('Address') }}",
+            "Order": "={{ $fromAI('Order') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Name",
+              "displayName": "Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Address",
+              "displayName": "Address",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Order",
+              "displayName": "Order",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        208
+      ],
+      "id": "d0534a23-ad52-4b96-af12-22e277ee5065",
+      "name": "Append row in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "2JeaudxkKot7Y2Ou",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "public": true,
+        "initialMessages": "Hi there! 👋\nMy name is Rehaan How can I assist you today?",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "b6bd1218-53d1-46d7-9215-bec0e2a9ed39",
+      "name": "When chat message received",
+      "webhookId": "1c585ee3-e83c-440b-94df-622aab9a7da1"
+    },
+    {
+      "parameters": {
+        "content": "AI chatbot that takes pizza orders in chat and auto-saves them to Google Sheets using n8n.",
+        "height": 128,
+        "color": "#FFF5F5"
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -288,
+        240
+      ],
+      "typeVersion": 1,
+      "id": "58b6f719-750f-4f1f-8986-5b97f4a18117",
+      "name": "Sticky Note"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append row in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "versionId": "d58aca4f-9371-414d-b248-4fc5205bcdc7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "f1284950d07db7118f6836cb49bf0704bfd71a8073b0676b02e3cd6a6bf7f4ff"
+  },
+  "nodeGroups": [],
+  "id": "KK6qQlFj1mzQvuz4",
+  "tags": []
+}
